@@ -1,0 +1,2791 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>场景化双体系应用一点通</title>
+    <style>
+:root {
+  --bg: #6f8fdd;
+  --bg-deep: #446ccf;
+  --panel: rgba(250, 253, 255, 0.94);
+  --panel-strong: #ffffff;
+  --panel-soft: #e3eefc;
+  --line: rgba(20, 67, 133, 0.18);
+  --text: #0f2b4a;
+  --muted: #506a89;
+  --brand: #1b4f95;
+  --brand-strong: #103d7d;
+  --brand-soft: rgba(27, 79, 149, 0.12);
+  --accent: #276bc0;
+  --danger-soft: rgba(219, 122, 36, 0.12);
+  --danger-text: #b35b12;
+  --risk-major: #ea8a2d;
+  --risk-major-soft: rgba(234, 138, 45, 0.14);
+  --risk-normal: #e4c646;
+  --risk-normal-soft: rgba(228, 198, 70, 0.18);
+  --risk-minor: #3f84d9;
+  --risk-minor-soft: rgba(63, 132, 217, 0.14);
+  --shadow: 0 24px 72px rgba(11, 43, 89, 0.18);
+  --radius-xl: 28px;
+  --radius-lg: 20px;
+  --radius-md: 14px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at top left, rgba(96, 141, 228, 0.28), transparent 24%),
+    radial-gradient(circle at right top, rgba(151, 186, 248, 0.18), transparent 22%),
+    radial-gradient(circle at center, rgba(255, 255, 255, 0.22), transparent 40%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+}
+
+.page-shell {
+  width: min(1180px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 32px 0 48px;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.8fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+.hero-copy,
+.hero-panel,
+.control-panel,
+.empty-state,
+.results {
+  background: var(--panel);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow: var(--shadow);
+}
+
+.hero-copy {
+  border-radius: var(--radius-xl);
+  padding: 36px 38px 34px;
+  background:
+    linear-gradient(155deg, rgba(255, 255, 255, 0.98), rgba(232, 240, 252, 0.94)),
+    var(--panel);
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  align-content: start;
+}
+
+.hero-copy::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100%;
+  height: 6px;
+  background: linear-gradient(90deg, #143f82 0%, #446ccf 52%, #90adf3 100%);
+}
+
+.hero-copy::after {
+  content: "";
+  position: absolute;
+  right: -56px;
+  top: -58px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(68, 108, 207, 0.16) 0%, rgba(68, 108, 207, 0) 74%);
+  pointer-events: none;
+}
+
+.eyebrow,
+.section-tag {
+  margin: 0 0 10px;
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--brand);
+  font-weight: 700;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 12px;
+  margin-bottom: 18px;
+  border-radius: 999px;
+  background: rgba(27, 79, 149, 0.08);
+  border: 1px solid rgba(27, 79, 149, 0.1);
+}
+
+.hero-title-stack {
+  display: grid;
+  gap: 14px;
+  max-width: 760px;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(68, 108, 207, 0.12), rgba(16, 61, 125, 0.08));
+  color: var(--brand-strong);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.hero h1,
+.control-panel h2,
+.results-header h2 {
+  margin: 0;
+  line-height: 1.1;
+}
+
+.hero h1 {
+  display: grid;
+  gap: 6px;
+  max-width: 100%;
+  font-size: initial;
+  font-weight: initial;
+  line-height: 1;
+  letter-spacing: 0;
+  color: #103d7d;
+  text-shadow: 0 8px 24px rgba(68, 108, 207, 0.08);
+}
+
+.title-main,
+.title-sub {
+  display: block;
+}
+
+.title-main {
+  font-size: clamp(28px, 3.4vw, 44px);
+  font-weight: 900;
+  line-height: 1.18;
+  letter-spacing: 0.02em;
+}
+
+.title-sub {
+  font-size: clamp(24px, 2.8vw, 34px);
+  font-weight: 800;
+  line-height: 1.2;
+  color: #1a4f97;
+}
+
+.hero-text {
+  margin: 20px 0 0;
+  max-width: 42rem;
+  font-size: 16px;
+  line-height: 1.85;
+  color: var(--muted);
+}
+
+.hero-actions {
+  margin-top: 22px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.primary-link-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #143f82 0%, #446ccf 100%);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  letter-spacing: 0.04em;
+  box-shadow: 0 12px 28px rgba(68, 108, 207, 0.24);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.primary-link-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 16px 32px rgba(68, 108, 207, 0.3);
+  filter: brightness(1.03);
+}
+
+.hero-action-hint {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.hero-panel {
+  border-radius: var(--radius-xl);
+  padding: 22px;
+  display: grid;
+  gap: 14px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(220, 234, 252, 0.92)),
+    var(--panel);
+}
+
+.hero-stat {
+  padding: 18px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(216, 231, 252, 0.96));
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.hero-stat span,
+.summary-label,
+.meta-label,
+.detail-label {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.hero-stat strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 22px;
+}
+
+.workspace {
+  margin-top: 20px;
+  display: grid;
+  gap: 20px;
+}
+
+.control-panel,
+.empty-state,
+.results {
+  border-radius: var(--radius-xl);
+  padding: 24px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(232, 241, 253, 0.92)),
+    var(--panel);
+}
+
+.panel-heading,
+.results-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.ghost-button {
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(227, 238, 252, 0.88));
+  color: var(--text);
+  border-radius: 999px;
+  padding: 10px 16px;
+  font: inherit;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.ghost-button:hover {
+  border-color: rgba(27, 79, 149, 0.45);
+  color: var(--brand-strong);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(219, 233, 252, 0.94));
+  transform: translateY(-1px);
+}
+
+.filters {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.field {
+  display: grid;
+  gap: 10px;
+}
+
+.field-select span {
+  padding-left: 2px;
+}
+
+.field span {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.select-shell {
+  position: relative;
+}
+
+.field select {
+  width: 100%;
+  padding: 16px 48px 16px 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(27, 79, 149, 0.2);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.99), rgba(228, 239, 253, 0.98));
+  color: var(--text);
+  font: inherit;
+  outline: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  appearance: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.field select:focus {
+  border-color: rgba(27, 79, 149, 0.52);
+  box-shadow:
+    0 0 0 4px rgba(27, 79, 149, 0.12),
+    0 10px 24px rgba(16, 61, 125, 0.16);
+  transform: translateY(-1px);
+}
+
+.field select:disabled {
+  color: #8da2bc;
+  background: #e8f0fb;
+  cursor: not-allowed;
+}
+
+.select-arrow {
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-right: 2px solid #6d88a6;
+  border-bottom: 2px solid #6d88a6;
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+.summary-strip {
+  margin-top: 18px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: linear-gradient(135deg, rgba(241, 247, 255, 0.98), rgba(222, 235, 252, 0.94));
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  align-items: center;
+}
+
+.summary-strip p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.empty-state {
+  text-align: center;
+  padding-block: 48px;
+}
+
+.empty-badge {
+  display: inline-flex;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.empty-state h3 {
+  margin: 16px 0 10px;
+  font-size: 28px;
+}
+
+.empty-state p {
+  margin: 0 auto;
+  max-width: 34rem;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.hidden {
+  display: none;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.results-hint {
+  margin: 10px 0 0;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(231, 240, 252, 0.88));
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.risk-dot {
+  background: var(--brand);
+}
+
+.action-dot {
+  background: var(--risk-major);
+}
+
+.inspect-dot {
+  background: var(--risk-minor);
+}
+
+.major-dot {
+  background: var(--risk-major);
+}
+
+.normal-dot {
+  background: var(--risk-normal);
+}
+
+.minor-dot {
+  background: var(--risk-minor);
+}
+
+.results-layout {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.risk-nav,
+.detail-card,
+.detail-empty {
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(232, 241, 253, 0.94));
+}
+
+.risk-nav {
+  padding: 18px;
+  position: sticky;
+  top: 20px;
+}
+
+.nav-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.risk-list {
+  display: grid;
+  gap: 10px;
+}
+
+.risk-item {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid rgba(27, 79, 149, 0.14);
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.99), rgba(232, 240, 252, 0.94));
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.risk-item:hover {
+  transform: translateY(-1px);
+  border-color: rgba(27, 79, 149, 0.22);
+  box-shadow: 0 14px 26px rgba(20, 73, 136, 0.1);
+}
+
+.risk-item.active {
+  border-color: rgba(27, 79, 149, 0.3);
+  box-shadow: 0 16px 28px rgba(20, 73, 136, 0.14);
+}
+
+.risk-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.risk-item-index {
+  flex-shrink: 0;
+  min-width: 64px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(18, 48, 79, 0.1);
+  color: var(--brand-strong);
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.risk-item-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.risk-level-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.risk-item-title {
+  margin: 10px 0 0;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.65;
+  font-weight: 700;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.detail-panel {
+  min-width: 0;
+}
+
+.detail-empty,
+.detail-card {
+  padding: 24px;
+}
+
+.detail-card {
+  display: grid;
+  gap: 18px;
+}
+
+.detail-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 2px 2px 18px;
+  border-bottom: 1px solid rgba(27, 79, 149, 0.14);
+}
+
+.detail-title {
+  margin: 8px 0 0;
+  font-size: clamp(18px, 2vw, 24px);
+  line-height: 1.72;
+  letter-spacing: 0.01em;
+  font-weight: 700;
+}
+
+.detail-risk-index {
+  flex-shrink: 0;
+  padding: 10px 14px;
+  border-radius: 18px;
+  background: rgba(18, 48, 79, 0.1);
+  color: var(--brand-strong);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.detail-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.detail-section {
+  border-radius: 20px;
+  border: 1px solid rgba(22, 78, 155, 0.08);
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.74);
+}
+
+.detail-section summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px;
+}
+
+.detail-section summary::-webkit-details-marker {
+  display: none;
+}
+
+.detail-section summary::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-right: 2px solid #6d88a6;
+  border-bottom: 2px solid #6d88a6;
+  transform: rotate(45deg);
+  transition: transform 0.2s ease;
+}
+
+.detail-section[open] summary::after {
+  transform: rotate(225deg);
+}
+
+.detail-section.action summary {
+  background: linear-gradient(135deg, rgba(39, 107, 192, 0.16), rgba(255, 255, 255, 0.98));
+}
+
+.detail-section.inspect summary {
+  background: linear-gradient(135deg, rgba(27, 79, 149, 0.14), rgba(255, 255, 255, 0.98));
+}
+
+.summary-title strong {
+  display: block;
+  font-size: 18px;
+}
+
+.summary-title span {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.detail-content {
+  padding: 6px 20px 20px;
+  display: grid;
+  gap: 12px;
+}
+
+.grouped-detail-content {
+  gap: 16px;
+}
+
+.measure-group {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 18px;
+  border: 1px solid rgba(20, 67, 133, 0.1);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(229, 239, 252, 0.72));
+}
+
+.measure-block {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(239, 246, 255, 0.9));
+}
+
+.inspection-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.inspection-block {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.detail-block {
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(22, 78, 155, 0.08);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(239, 246, 255, 0.86));
+}
+
+.detail-block p {
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 1.72;
+  color: var(--text);
+}
+
+.role-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  border-radius: 12px;
+  background: rgba(31, 95, 174, 0.1);
+  color: var(--brand);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.risk-keyword {
+  color: #12304f;
+  font-weight: 800;
+  padding: 0 0.08em;
+  border-radius: 0.3em;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(47, 120, 209, 0.18));
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.risk-item[data-risk-level="较大风险"] {
+  background: linear-gradient(180deg, rgba(255, 247, 240, 0.98), rgba(255, 236, 218, 0.96));
+}
+
+.risk-item[data-risk-level="一般风险"] {
+  background: linear-gradient(180deg, rgba(255, 252, 238, 0.98), rgba(252, 245, 204, 0.96));
+}
+
+.risk-item[data-risk-level="较小风险"] {
+  background: linear-gradient(180deg, rgba(244, 249, 255, 0.99), rgba(221, 235, 255, 0.96));
+}
+
+.risk-item.active[data-risk-level="较大风险"] {
+  background: linear-gradient(145deg, rgba(255, 241, 228, 1), rgba(255, 224, 194, 0.98));
+  box-shadow: 0 16px 28px rgba(234, 138, 45, 0.2);
+}
+
+.risk-item.active[data-risk-level="一般风险"] {
+  background: linear-gradient(145deg, rgba(255, 249, 220, 1), rgba(246, 236, 174, 0.98));
+  box-shadow: 0 16px 28px rgba(228, 198, 70, 0.22);
+}
+
+.risk-item.active[data-risk-level="较小风险"] {
+  background: linear-gradient(145deg, rgba(236, 244, 255, 1), rgba(205, 225, 252, 0.98));
+  box-shadow: 0 16px 28px rgba(63, 132, 217, 0.2);
+}
+
+.risk-level-badge[data-risk-level="较大风险"] {
+  background: var(--risk-major-soft);
+  color: var(--danger-text);
+}
+
+.risk-level-badge[data-risk-level="一般风险"] {
+  background: var(--risk-normal-soft);
+  color: #8e7410;
+}
+
+.risk-level-badge[data-risk-level="较小风险"] {
+  background: var(--risk-minor-soft);
+  color: var(--brand-strong);
+}
+
+.detail-card[data-risk-level="较大风险"] .detail-hero {
+  background: linear-gradient(180deg, rgba(255, 247, 240, 0.92), rgba(255, 255, 255, 0));
+}
+
+.detail-card[data-risk-level="一般风险"] .detail-hero {
+  background: linear-gradient(180deg, rgba(255, 252, 238, 0.92), rgba(255, 255, 255, 0));
+}
+
+.detail-card[data-risk-level="较小风险"] .detail-hero {
+  background: linear-gradient(180deg, rgba(239, 246, 255, 0.92), rgba(255, 255, 255, 0));
+}
+
+.role-content p {
+  margin: 0;
+}
+
+.detail-empty h3 {
+  margin: 16px 0 10px;
+  font-size: 24px;
+}
+
+.detail-empty p {
+  margin: 0;
+  line-height: 1.75;
+  color: var(--muted);
+}
+
+@media (max-width: 860px) {
+  .hero,
+  .filters {
+    grid-template-columns: 1fr;
+  }
+
+  .panel-heading,
+  .results-header,
+  .summary-strip {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .results-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .risk-nav {
+    position: static;
+  }
+}
+
+@media (max-width: 560px) {
+  .page-shell {
+    width: min(100% - 20px, 100%);
+    padding-top: 18px;
+    padding-bottom: 28px;
+  }
+
+  .hero-copy,
+  .hero-panel,
+  .control-panel,
+  .empty-state,
+  .results {
+    padding: 18px;
+    border-radius: 22px;
+  }
+
+  .hero-copy {
+    padding: 24px 20px 22px;
+  }
+
+  .hero-title-stack {
+    max-width: 100%;
+  }
+
+  .title-main {
+    font-size: 28px;
+  }
+
+  .title-sub {
+    font-size: 22px;
+  }
+
+  .hero-text {
+    font-size: 15px;
+    line-height: 1.75;
+  }
+
+  .hero-actions {
+    align-items: stretch;
+  }
+
+  .primary-link-button {
+    width: 100%;
+  }
+
+  .empty-state h3 {
+    font-size: 22px;
+  }
+
+  .detail-hero,
+  .inspection-block {
+    grid-template-columns: 1fr;
+    flex-direction: column;
+  }
+
+  .inspection-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+</style>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Scenario Dual-System Hub</p>
+          <div class="hero-title-stack">
+            <h1>
+              <span class="title-main">场景化双体系</span>
+              <span class="title-sub">应用一点通</span>
+            </h1>
+          </div>
+          <p class="hero-text">
+            选择作业内容和归属部门，系统自动整理对应的风险点、管控措施与隐患排查要求。
+          </p>
+          <div class="hero-actions">
+            <a
+              class="primary-link-button"
+              href="https://doc.weixin.qq.com/smartsheet/form/1_wp4pL7CwAAbb5CRbzzPZZMkuC0bsqpvQ_f01a1a"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              进入隐患提报
+            </a>
+            <span class="hero-action-hint">可直接跳转至隐患提报界面</span>
+          </div>
+        </div>
+        <div class="hero-panel">
+          <div class="hero-stat">
+            <span>已收录场景</span>
+            <strong id="jobCount">0</strong>
+          </div>
+          <div class="hero-stat">
+            <span>已收录风险项</span>
+            <strong id="riskCount">0</strong>
+          </div>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="control-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="section-tag">快速筛选</p>
+              <h2>先选条件，再看清单</h2>
+            </div>
+            <button id="resetBtn" class="ghost-button" type="button">重置选择</button>
+          </div>
+
+          <div class="filters">
+            <label class="field field-select">
+              <span>作业内容</span>
+              <div class="select-shell">
+                <select id="jobSelect">
+                  <option value="">请选择作业内容</option>
+                </select>
+                <i class="select-arrow"></i>
+              </div>
+            </label>
+
+            <label class="field field-select">
+              <span>归属部门</span>
+              <div class="select-shell">
+                <select id="departmentSelect" disabled>
+                  <option value="">请先选择作业内容</option>
+                </select>
+                <i class="select-arrow"></i>
+              </div>
+            </label>
+          </div>
+
+          <div id="summary" class="summary-strip">
+            <div>
+              <span class="summary-label">当前状态</span>
+              <strong>等待选择</strong>
+            </div>
+            <p>先选择作业内容和归属部门，系统会自动展示对应要求。</p>
+          </div>
+        </section>
+
+        <section id="emptyState" class="empty-state">
+          <div class="empty-badge">Step 1</div>
+          <h3>选择后自动生成风险清单</h3>
+          <p>页面会按风险点逐项展示，避免大段文字堆叠，更适合现场快速查看。</p>
+        </section>
+
+        <section id="results" class="results hidden">
+          <div class="results-header">
+            <div>
+              <p class="section-tag">结果清单</p>
+              <h2 id="resultsTitle">风险点与管控措施</h2>
+              <p id="resultsHint" class="results-hint">左侧选择风险项，右侧查看详细措施与排查要求。</p>
+            </div>
+            <div class="legend">
+              <span class="legend-item">
+                <i class="dot risk-dot"></i>
+                风险点
+              </span>
+              <span class="legend-item">
+                <i class="dot action-dot"></i>
+                较大风险
+              </span>
+              <span class="legend-item">
+                <i class="dot normal-dot"></i>
+                一般风险
+              </span>
+              <span class="legend-item">
+                <i class="dot minor-dot"></i>
+                较小风险
+              </span>
+              <span class="legend-item">
+                <i class="dot inspect-dot"></i>
+                隐患排查
+              </span>
+            </div>
+          </div>
+
+          <div class="results-layout">
+            <aside class="risk-nav">
+              <div class="nav-title-row">
+                <span class="summary-label">风险目录</span>
+                <strong id="riskNavCount">0 条</strong>
+              </div>
+              <div id="riskList" class="risk-list"></div>
+            </aside>
+
+            <section class="detail-panel">
+              <div id="detailEmpty" class="detail-empty">
+                <div class="empty-badge">Detail</div>
+                <h3>选择一条风险点查看详情</h3>
+                <p>右侧会分区显示风险描述、管控措施和隐患排查，不再重复展示作业内容与部门。</p>
+              </div>
+
+              <article id="detailCard" class="detail-card hidden"></article>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+const rawRecords = [
+  {
+    "job": "通信设备日检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点1",
+    "risk": "机房环境温度过高引发设备及其元器件散热不良可能导致烧毁损坏；湿度过大引发系统运行不稳定可能导致烧毁损坏。",
+    "measures": [
+      "加强机房温湿度监测，通过监测设备掌握温湿度情况，发现异常及时处置。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "查看机房温度监测设备数据，发现温度过高及时开启空调、通风设备进行降温。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查检修工温度监测及处置情况，复核温度异常处置记录。"
+      }
+    ]
+  },
+  {
+    "job": "通信设备日检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点2",
+    "risk": "静电引发机柜、元器件击穿可能导致设备损坏。",
+    "measures": [
+      "加强机房防静电设施检查，确认防静电地板、接地线、警示标识等设施完好有效。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "检查机房防静电地板、设备接地线、防静电警示标识状态，确认无破损、松动、缺失。"
+      },
+      {
+        "role": "工班长",
+        "content": "复核防静电设施检查记录，现场抽查设施完好性，确认检修工检查工作落实到位。"
+      }
+    ]
+  },
+  {
+    "job": "通信设备日检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点3",
+    "risk": "渗漏水侵入设备元器件引发短路可能导致起火冒烟。",
+    "measures": [
+      "加强机房渗漏水巡查，及时发现设备房及设备周边渗漏水情况，做好记录上报。",
+      "加强设备防水防护，检查通信设备机柜防水措施，防止渗漏水侵入设备内部。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "巡查机房地面、墙面、设备机柜周边，发现渗漏水及时记录并采取临时引流措施。"
+      },
+      {
+        "role": "工班长",
+        "content": "复核渗漏水巡查记录，现场抽查机房重点区域，确认渗漏水隐患及时发现、记录完整。"
+      },
+      {
+        "role": "员工",
+        "content": "检查通信设备机柜防水封堵、柜门密封情况，对易受渗漏影响的机柜做好防护。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查检修工设备防水防护作业情况，复核防护记录，确认机柜防水措施落实到位。"
+      }
+    ]
+  },
+  {
+    "job": "通信设备日检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点4",
+    "risk": "虫鼠啃咬引发电缆破损或电路短路可能导致设备运行中断。",
+    "measures": [
+      "加强机房虫鼠害巡查，及时发现虫鼠害痕迹，设置诱捕措施，做好防鼠防虫工作。",
+      "加强通信电缆防护，检查电缆孔洞封堵情况，对易受啃咬的电缆加装防护套管。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "巡查机房及电缆沿线虫鼠害痕迹，设置粘鼠板等诱捕措施，及时清理诱捕物。"
+      },
+      {
+        "role": "工班长",
+        "content": "复核虫鼠害巡查及诱捕措施记录，现场抽查诱捕设施设置情况，确认管控措施到位。"
+      },
+      {
+        "role": "员工",
+        "content": "检查通信电缆沿线孔洞封堵情况，对易受虫鼠啃咬的电缆段加装防护套管，确认封堵严密。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查检修工电缆防护作业情况，复核防护记录，确认电缆孔洞封堵、防护套管加装到位。"
+      }
+    ]
+  },
+  {
+    "job": "通信设备日检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点5",
+    "risk": "气灭系统操作失误、不正确导致人员窒息。",
+    "measures": [
+      "加强气灭系统状态检查，确认气灭系统警示标识、操作按钮完好，无误操作隐患。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "检查机房气灭系统警示标识、操作按钮、声光报警装置状态，确认无破损、误触发。"
+      },
+      {
+        "role": "工班长",
+        "content": "复核气灭系统检查记录，现场抽查系统状态，确认检修工检查工作落实到位。"
+      }
+    ]
+  },
+  {
+    "job": "通信设备日检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点6",
+    "risk": "作业安全防护不足可能导致员工人身伤害。",
+    "measures": [
+      "明确作业安全防护措施和劳保用品佩戴要求，作业现场按规定设置防护设施，确保工具设备在安全期限内。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "按规定穿戴劳保用品，执行作业防护措施，发现防护用品破损及时更换，确认工具设备无安全隐患。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查检修工劳保用品佩戴情况，复核防护措施落实记录，确认无遗漏，现场抽查工具设备安全状态。"
+      }
+    ]
+  },
+  {
+    "job": "通信设备日检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点7",
+    "risk": "设备设施尖锐、尖角的突出物、棱角，造成人员身体部位刺伤、划伤、摔伤等人身伤害。",
+    "measures": [
+      "根据现场环境情况装贴警示物或防撞装置，作业时双人双岗互检，穿戴好安全防护用品，并时刻注意周围环境。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "设备设施边角锋利是否合理包裹或安装到位；是否在尖锐、尖角的突出物位置张贴明显警示。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查工作安排是否实行双人双岗制，作业时穿好防砸劳保鞋，戴好手套等劳保用品。"
+      }
+    ]
+  },
+  {
+    "job": "通信设备日检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点8",
+    "risk": "通信系统设备故障，导致数据传输中断，影响运营服务。",
+    "measures": [
+      ".开展网管巡视检查，发现问题及时处置并记录。。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "每日是否通过网管终端检查通信设备状态。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查通信检修工是否存在检查遗漏或不到位、作业记录不齐全，流程不规范的情况。"
+      }
+    ]
+  },
+  {
+    "job": "通信系统月检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点1",
+    "risk": "传输设备电源板、主控板、交叉板、线路板、2M业务处理板、一次电源等关键板卡、设备状态不良引发长时间单系运行可能导致传输中断。",
+    "measures": [
+      "检查传输设备各板卡工作状态。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "对传输网管进行巡视，发现异常告警是否及时通知相关人员处置；对传输设备工作状态进行月检，确认各板卡无异响、无异味，指示灯正常，散热单元工作正常。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查通信检修工是否存在检查遗漏、记录不完整，流程不规范的情况；检查传输子系统是否存在单系运行情况，接报出现单系运行时组织专人赴现场保障。"
+      }
+    ]
+  },
+  {
+    "job": "通信系统月检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点2",
+    "risk": "传输设备机框、散热风扇故障引起传输设备宕机导致传输业务网络瘫痪。",
+    "measures": [
+      "检查传输设备机框、散热风扇工作状态。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "是否对传输设备机框、散热风扇工作状态进行月检，确认无异响、无异味，指示灯正常。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查通信检修工是否存在检查遗漏、记录不完整，流程不规范的情况；检查传输子系统是否存在单系运行情况，接报出现单系运行时组织专人赴现场保障。"
+      }
+    ]
+  },
+  {
+    "job": "通信系统月检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点3",
+    "risk": "传输设备业务处理板、业务接口板、BITS设备、线缆接口故障引起业务接口中断，导致个别业务网络中断。",
+    "measures": [
+      "检查传输设备业务处理板、业务接口板、BITS设备、线缆接口状态。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "是否对传输设备业务处理板、业务接口板、BITS设备、线缆接口状态进行月检，确认无异响、无异味，指示灯正常。"
+      },
+      {
+        "role": "工班长",
+        "content": "通信检修工是否存在检查遗漏、记录不完整，流程不规范的情况；检查传输子系统是否存在单系运行情况，接报出现单系运行时组织专人赴现场保障。"
+      }
+    ]
+  },
+  {
+    "job": "通信系统月检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点4",
+    "risk": "专用电话交换机供电电源（电源板、一次电源等）、主控设备（主控板、交换主机）等状态不良导致有线调度通信中断。",
+    "measures": [
+      "检查专用电话交换机供电电源（电源板、一次电源等）、主控设备（主控板、交换主机）等状态。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "是否对专用电话机柜进行检修，确认各板卡及设备无异常告警，指示灯正常，温度正常，发现故障及时处置并记录。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查通信检修工作业记录是否齐全，是否遗漏关键作业项点，故障处置是否得当。"
+      }
+    ]
+  },
+  {
+    "job": "通信系统月检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点5",
+    "risk": "无线核心交换机、调度服务器、二开发交换机等故障可能会导致行调无法通过车载台或800m手持台与司机进行通话。",
+    "measures": [
+      "检查无线交换中心核心服务器、交换机、路由器等设备运行状态。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "是否对无线交换中心核心服务器、交换机、路由器等设备运行状态进行月检，确认无异响、无异味，散热单元工作正常，电源灯、网络指示灯、运行指示灯显示正常，线缆、接头整齐牢固无松动，发现故障处置并记录。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查通信检修工是否存在检查遗漏或不到位、作业记录不齐全，流程不规范的情况。"
+      }
+    ]
+  },
+  {
+    "job": "通信系统月检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点6",
+    "risk": "闭路电视系统电源分区控制器（含附属空开）、交换机、编码器、服务器等状态不良造成视频画面无法查看，可能导致妨碍应急处置。",
+    "measures": [
+      "检查电源分区控制器（含附属空开）、交换机、编码器、服务器设备运行状态。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "月检作业是否检查电源分区控制器（含附属空开）、交换机、编码器、服务器，无异常告警，指示灯显示正常，接线端子连接紧固无松动、无虚接。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查通信检修工作业记录是否齐全，是否覆盖所有计划检查设备，是否遗漏作业项点。"
+      }
+    ]
+  },
+  {
+    "job": "通信系统月检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点7",
+    "risk": "广播网络音频控制器、可编程电源状态异常造成全线广播失效可能导致妨碍乘客疏散。",
+    "measures": [
+      "检查网络音频控制器、可编程电源状态，发现问题及时处置并记录"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "是否月检检查网络音频控制器、可编程电源控制器是否在线且运行正常，发现故障及时进行处置并记录。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查通信检修工作业记录是否齐全，是否漏检。"
+      }
+    ]
+  },
+  {
+    "job": "通信系统月检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点8",
+    "risk": "PIS系统播放控制器、服务器、交换机等状态不良造成车站部分区域乘客信息功能失效可能导致妨碍乘客疏散。",
+    "measures": [
+      "网管通过巡检及现场检修，发现设备问题及时处置并记录。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "是否检查中心、车站服务器、播控器、交换机等设备状态是否良好，记录设备CPU、内存等关键数据，发现故障及时进行处置并记录。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查通信检修工是否存在检查遗漏或不到位、作业记录不齐全，流程不规范的情况。"
+      }
+    ]
+  },
+  {
+    "job": "通信系统月检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点9",
+    "risk": "蓄电池因内阻超限、放电电压不足、外壳开裂、鼓包变形、极柱断裂、爬酸、漏液、温度异常等造成冒烟可能导致火灾。",
+    "measures": [
+      "检查网管数据，发现异常报警及时处置并记录。",
+      "检查电池外观状态，无变形、裂纹、鼓包，极柱、盖体连接处无渗漏液。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "按规定检查蓄电池内阻数值、通信电源及机房环境监控系统状态、告警参数设置是否正确，发现异常情况及时进行处置。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查通信检修工是否存在监控、检查遗漏或不到位的情况，发现系统参数异常或告警信息时，是否及时报告。"
+      },
+      {
+        "role": "员工",
+        "content": "是否按“维修规程”要求，检查蓄电池状态，发现电池出现变形、裂纹、鼓包，极柱、盖体连接处渗漏液，及时采取处置措施并进行报告，发现蓄电池变形、鼓包应立即断电并更换。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查通信检修工是否存在检查遗漏或不到位的情况，对通信检修工发现的问题进行复核确认并及时处置。"
+      }
+    ]
+  },
+  {
+    "job": "通信系统月检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点10",
+    "risk": "UPS逆变器、控制板等状态不良造成无线调度通信、时钟、视频、广播等失电中断可能导致妨碍调度协同指挥。",
+    "measures": [
+      "检查UPS设备运行状态。",
+      "检查UPS整机所有故障告警记录并及时处置。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "巡检是否检查UPS状态，确认无异响、无异味，指示灯正常，散热单元工作正常，发现异常及时应先切换至维修旁路并报告。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查通信检修工作业记录是否齐全，是否漏检；接报异常应及时报告并安排专人现场盯守保障。"
+      },
+      {
+        "role": "员工",
+        "content": "月检是否确认各 UPS 部件工作状态正常，使用测温仪器检查 UPS 逆变器、控制板等部件温度保持正常。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查通信检修工作业记录是否齐全，是否漏检；接报异常应及时报告并安排专人现场盯守保障。"
+      }
+    ]
+  },
+  {
+    "job": "通信系统月检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点11",
+    "risk": "通信接收单元、一级母钟故障情形造成时间偏差，给关联系统授时错误，可能导致相关系统运行紊乱或功能失效。",
+    "measures": [
+      "检查设备运行状态，发现异常及时处置并报告相关专业；巡检网管，发现异常报警及时处置并记录。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "是否检查母钟、通信接收单元工作状态，检查屏幕显示、告警信息，时间、日期有无偏差；是否检查网管软件正常连接登录，界面显示清晰，操作无卡顿，无未确认告警信息。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查通信检修工是否存在检查遗漏或不到位的情况，对通信检修工发现的问题进行复核确认并及时处置。"
+      }
+    ]
+  },
+  {
+    "job": "通信系统月检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点12",
+    "risk": "作业安全防护不足可能导致员工人身伤害。",
+    "measures": [
+      "明确作业安全防护措施和劳保用品佩戴要求，作业现场按规定设置防护设施，确保工具设备在安全期限内。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "按规定穿戴劳保用品，执行作业防护措施，发现防护用品破损及时更换，确认工具设备无安全隐患。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查检修工劳保用品佩戴情况，复核防护措施落实记录，确认无遗漏，现场抽查工具设备安全状态。"
+      }
+    ]
+  },
+  {
+    "job": "传输系统年检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点1",
+    "risk": "非专用存储介质接入、密码管理不到位等引发病毒侵入可能导致通信网络瘫痪。",
+    "measures": [
+      "建立健全生产系统软件数据升级、备份规定，未经批准，不得擅自修改或更新生产系统软件数据。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "对网管进行年检时，是否开展传输系统关键数据备份工作。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查通信检修工是否存在备份操作遗漏、不规范或不准确的情况。"
+      }
+    ]
+  },
+  {
+    "job": "传输系统年检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点2",
+    "risk": "线缆破损、断线引发长时间单网运行可能导致单站或全线通信服务中断。",
+    "measures": [
+      "核查各线路线缆走向与通信线缆走向图一致，线缆标识齐全清晰。",
+      "测试备用光缆性能。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "应确认线缆图是否齐全清晰，核对并记录所辖区域的图纸是否与实际路由相符，及时报告不一致情况；年检时还需核对标签标识与实际是否一致，不一致时完成标签标识的更新和替换。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查通信检修工是否存在核查遗漏或不到位的情况；是否对图纸与实际路由不符情况进行复核并报告；是否检查线缆及标识：①整齐美观，标签没有缺损和临时标签；②标识内容完整正确：标签的内容和线缆的用途、携带的业务、槽位和端口号等都与网管和实际一致。"
+      },
+      {
+        "role": "员工",
+        "content": "每年是否测试备用业务及链路跳纤指标是否在限值内，每年每96纤芯抽测10芯备用光缆纤芯指标是否在限值内，5年内完成全部备用纤芯测试。发现光缆性能不符合要求是否及时报告并记录。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查通信检修工是否存在测试遗漏或不到位的情况；是否对未通过性能测试的备用光缆及业务跳纤进行复检。"
+      }
+    ]
+  },
+  {
+    "job": "传输系统年检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点3",
+    "risk": "传输设备电源板、主控板、交叉板、线路板、2M业务处理板、一次电源等关键板卡、设备状态不良引发长时间单系运行可能导致传输中断。",
+    "measures": [
+      "检查传输设备各板卡工作状态。",
+      "应合理配置电源板、主控板等备件。",
+      "更换板卡操作应双人确认并测试。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "对传输网管进行巡视，发现异常告警是否及时通知相关人员处置；对传输设备工作状态进行检查，确认各板卡无异响、无异味，指示灯正常，散热单元工作正常。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查通信检修工是否存在检查遗漏、记录不完整，流程不规范的情况；检查传输子系统是否存在单系运行情况，接报出现单系运行时组织专人赴现场保障。"
+      },
+      {
+        "role": "员工",
+        "content": "是否在年检检中检查管辖范围内控制中心是否配置电源板、主控板、交叉板、线路板、2M业务处理板、一次电源备件并进行测试，发现关键备件数量、分布、性能不满足故障处置需要时应及时报告。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查通信检修工是否按要求检查关键板卡备件情况，研判备件配置是否合理，发现分布不合理的情况及时报告。"
+      },
+      {
+        "role": "员工",
+        "content": "更换板卡操作时是否执行双人确认制度，复核操作流程及接线是否正确，更换完毕后应测试设备功能是否正常。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查通信检修工更换关键板卡作业是否规范，是否执行双人确认制度。"
+      }
+    ]
+  },
+  {
+    "job": "传输系统年检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点4",
+    "risk": "传输设备机框、散热风扇故障引起传输设备宕机导致传输业务网络瘫痪。",
+    "measures": [
+      "检查传输设备机框、散热风扇工作状态。",
+      "应合理配置传输设备机框、散热风扇等备件。。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "是否对传输设备机框、散热风扇工作状态进行月检，确认无异响、无异味，指示灯正常。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查通信检修工是否存在检查遗漏、记录不完整，流程不规范的情况；检查传输子系统是否存在单系运行情况，接报出现单系运行时组织专人赴现场保障。"
+      },
+      {
+        "role": "员工",
+        "content": "是否在年检中检查管辖范围内控制中心是否配置传输设备机框、散热风扇备件并进行测试，发现备件数量、分布、性能不满足故障处置需要时应及时报告。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查通信检修工是否按要求检查传输设备机框、散热风扇备件情况，研判备件配置是否合理，发现分布不合理的情况及时报告。"
+      }
+    ]
+  },
+  {
+    "job": "传输系统年检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点5",
+    "risk": "传输设备业务处理板、业务接口板、BITS设备、线缆接口故障引起业务接口中断，导致个别业务网络中断。",
+    "measures": [
+      "检查传输设备业务处理板、业务接口板、BITS设备、线缆接口状态。",
+      "应合理配置业务处理板、业务接口板、BITS设备等备件。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "是否对传输设备业务处理板、业务接口板、BITS设备、线缆接口状态进行月检，确认无异响、无异味，指示灯正常。"
+      },
+      {
+        "role": "工班长",
+        "content": "通信检修工是否存在检查遗漏、记录不完整，流程不规范的情况；检查传输子系统是否存在单系运行情况，接报出现单系运行时组织专人赴现场保障。"
+      },
+      {
+        "role": "员工",
+        "content": "是否在年检中检查管辖范围内控制中心是否配置业务处理板、业务接口板、BITS设备备件并进行测试，发现备件数量、分布、性能不满足故障处置需要时应及时报告。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查通信检修工是否按要求检查业务处理板、业务接口板、BITS设备备件情况，研判备件配置是否合理，发现分布不合理的情况及时报告。"
+      }
+    ]
+  },
+  {
+    "job": "传输系统年检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点6",
+    "risk": "静电引发机柜、元器件击穿可能导致设备损坏。",
+    "measures": [
+      "插拔板卡时应佩戴防静电手环，并确认防静电地板、接地线、警示标识等设施完好有效。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "检查作业人员板卡更换时是否佩戴防静电手环，检查机房防静电地板、设备接地线、防静电警示标识状态，确认无破损、松动、缺失。"
+      },
+      {
+        "role": "工班长",
+        "content": "复核防静电设施检查记录，现场抽查设施完好性，确认检修工检查工作落实到位。"
+      }
+    ]
+  },
+  {
+    "job": "传输系统年检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点7",
+    "risk": "作业安全防护不足可能导致员工人身伤害。",
+    "measures": [
+      "明确作业安全防护措施和劳保用品佩戴要求，作业现场按规定设置防护设施，确保工具设备在安全期限内。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "按规定穿戴劳保用品，执行作业防护措施，发现防护用品破损及时更换，确认工具设备无安全隐患。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查检修工劳保用品佩戴情况，复核防护措施落实记录，确认无遗漏，现场抽查工具设备安全状态。"
+      }
+    ]
+  },
+  {
+    "job": "专用电话系统年检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点1",
+    "risk": "交换机供电电源（电源板、一次电源等）、主控设备（主控板、交换主机）等状态不良导致有线调度通信中断。",
+    "measures": [
+      "检查专用电话交换机供电电源（电源板、一次电源等）、主控设备（主控板、交换主机）等状态。",
+      "应合理配置电源板、主控板等备件。",
+      "更换板卡操作应双人确认并测试"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "是否对专用电话机柜进行检修，确认各板卡及设备无异常告警，指示灯正常，温度正常，发现故障及时处置并记录。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查通信检修工作业记录是否齐全，是否遗漏关键作业项点，故障处置是否得当。"
+      },
+      {
+        "role": "员工",
+        "content": "是否在检修中检查管辖范围内控制中心是否配置电源设备、主控板等备件并进行测试，发现关键设备数量、分布、性能不满足故障处置需要时应及时报告。"
+      },
+      {
+        "role": "工班长",
+        "content": "查通信检修工是否按要求检查关键板卡备件情况，研判备件配置是否合理，发现分布不合理的情况及时报告。"
+      },
+      {
+        "role": "员工",
+        "content": "进行更换主控设备操作时是否执行双人确认制度，复核操作流程及接线是否正确，更换完毕后应测试设备功能是否正常。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查通信检修工是否存在更换遗漏或不到位的情况，是否执行双人确认制度。"
+      }
+    ]
+  },
+  {
+    "job": "专用电话系统年检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点2",
+    "risk": "静电引发机柜、元器件击穿可能导致设备损坏。",
+    "measures": [
+      "插拔板卡时应佩戴防静电手环，并确认防静电地板、接地线、警示标识等设施完好有效。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "检查作业人员板卡更换时是否佩戴防静电手环，检查机房防静电地板、设备接地线、防静电警示标识状态，确认无破损、松动、缺失。"
+      },
+      {
+        "role": "工班长",
+        "content": "复核防静电设施检查记录，现场抽查设施完好性，确认检修工检查工作落实到位。"
+      }
+    ]
+  },
+  {
+    "job": "专用电话系统年检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点3",
+    "risk": "作业安全防护不足可能导致员工人身伤害。",
+    "measures": [
+      "明确作业安全防护措施和劳保用品佩戴要求，作业现场按规定设置防护设施，确保工具设备在安全期限内。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "按规定穿戴劳保用品，执行作业防护措施，发现防护用品破损及时更换，确认工具设备无安全隐患。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查检修工劳保用品佩戴情况，复核防护措施落实记录，确认无遗漏，现场抽查工具设备安全状态。"
+      }
+    ]
+  },
+  {
+    "job": "无线系统年检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点1",
+    "risk": "核心交换机、调度服务器、二开发交换机等故障可能会导致行调无法通过车载台或800m手持台与司机进行通话。",
+    "measures": [
+      "检查无线交换中心核心服务器、交换机、路由器等设备运行状态。",
+      "对所辖应急物资配置及状态进行检查。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "是否对无线交换中心核心服务器、交换机、路由器等设备运行状态进行月检，确认无异响、无异味，散热单元工作正常，电源灯、网络指示灯、运行指示灯显示正常，线缆、接头整齐牢固无松动，发现故障处置并记录。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查通信检修工是否存在检查遗漏或不到位、作业记录不齐全，流程不规范的情况。"
+      },
+      {
+        "role": "员工",
+        "content": "是否对所辖应急物资配置及状态进行检查。"
+      },
+      {
+        "role": "工班长",
+        "content": "是否对通信检修工的检查情况进行核查。"
+      }
+    ]
+  },
+  {
+    "job": "无线系统年检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点2",
+    "risk": "作业安全防护不足可能导致员工人身伤害。",
+    "measures": [
+      "明确作业安全防护措施和劳保用品佩戴要求，作业现场按规定设置防护设施，确保工具设备在安全期限内。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "按规定穿戴劳保用品，执行作业防护措施，发现防护用品破损及时更换，确认工具设备无安全隐患。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查检修工劳保用品佩戴情况，复核防护措施落实记录，确认无遗漏，现场抽查工具设备安全状态。"
+      }
+    ]
+  },
+  {
+    "job": "广播系统年检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点1",
+    "risk": "广播网络音频控制器、可编程电源状态异常造成全线广播失效可能导致妨碍乘客疏散。",
+    "measures": [
+      "检查网络音频控制器、可编程电源状态，发现问题及时处置并记录",
+      "对所辖应急物资配置及状态进行检查。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "是否检查网络音频控制器、可编程电源控制器是否在线且运行正常，发现故障及时进行处置并记录。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查通信检修工作业记录是否齐全，是否漏检。"
+      },
+      {
+        "role": "员工",
+        "content": "是否对所辖应急物资配置及状态进行检查。"
+      },
+      {
+        "role": "工班长",
+        "content": "是否对通信检修工的检查情况进行核查。"
+      }
+    ]
+  },
+  {
+    "job": "广播系统年检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点2",
+    "risk": "作业安全防护不足可能导致员工人身伤害。",
+    "measures": [
+      "明确作业安全防护措施和劳保用品佩戴要求，作业现场按规定设置防护设施，确保工具设备在安全期限内。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "按规定穿戴劳保用品，执行作业防护措施，发现防护用品破损及时更换，确认工具设备无安全隐患。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查检修工劳保用品佩戴情况，复核防护措施落实记录，确认无遗漏，现场抽查工具设备安全状态。"
+      }
+    ]
+  },
+  {
+    "job": "PIS系统年检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点1",
+    "risk": "PIS系统播放控制器、服务器、交换机等状态不良造成车站部分区域乘客信息功能失效可能导致妨碍乘客疏散。",
+    "measures": [
+      "网管通过巡检及现场检修，发现设备问题及时处置并记录。",
+      "检查服务器、播放控制器时间与时钟系统同步。",
+      "对所辖应急物资配置及状态进行检查。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "是否检查中心、车站服务器、播控器、交换机等设备状态是否良好，记录设备CPU、内存等关键数据，发现故障及时进行处置并记录。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查通信检修工是否存在检查遗漏或不到位、作业记录不齐全，流程不规范的情况。"
+      },
+      {
+        "role": "员工",
+        "content": "是否检查服务器、播放控制器时间与时钟系统同步状态，发现不同步时应及时进行校时，重启服务器、播放控制器后正常工作，发现问题及时处置并记录。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查通信检修工作业记录是否齐全，是否漏检；复检服务器、播放控制器时间与时钟系统是否同步。"
+      },
+      {
+        "role": "员工",
+        "content": "是否对所辖应急物资配置及状态进行检查。"
+      },
+      {
+        "role": "工班长",
+        "content": "是否对通信检修工的检查情况进行核查。"
+      }
+    ]
+  },
+  {
+    "job": "PIS系统年检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点2",
+    "risk": "作业安全防护不足可能导致员工人身伤害。",
+    "measures": [
+      "明确作业安全防护措施和劳保用品佩戴要求，作业现场按规定设置防护设施，确保工具设备在安全期限内。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "按规定穿戴劳保用品，执行作业防护措施，发现防护用品破损及时更换，确认工具设备无安全隐患。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查检修工劳保用品佩戴情况，复核防护措施落实记录，确认无遗漏，现场抽查工具设备安全状态。"
+      }
+    ]
+  },
+  {
+    "job": "时钟系统年检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点1",
+    "risk": "通信接收单元、一级母钟故障情形造成时间偏差，给关联系统授时错误，可能导致相关系统运行紊乱或功能失效。",
+    "measures": [
+      "检查设备运行状态，发现异常及时处置并报告相关专业；巡检网管，发现异常报警及时处置并记录。",
+      "开展主备母钟切换，如无法进行倒切及时处理。",
+      "对所辖应急物资配置及状态进行检查。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "是否检查母钟、通信接收单元工作状态，检查屏幕显示、告警信息，时间、日期有无偏差；是否检查网管软件正常连接登录，界面显示清晰，操作无卡顿，无未确认告警信息。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查通信检修工是否存在检查遗漏或不到位的情况，对通信检修工发现的问题进行复核确认并及时处置。"
+      },
+      {
+        "role": "员工",
+        "content": "是否每年检查一级主母钟和备母钟切换情况，是否可正常切换。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查通信检修工是否存在测试遗漏或不到位、记录不完整的情况。"
+      },
+      {
+        "role": "员工",
+        "content": "是否对所辖应急物资配置及状态进行检查。"
+      },
+      {
+        "role": "工班长",
+        "content": "是否对通信检修工的检查情况进行核查。"
+      }
+    ]
+  },
+  {
+    "job": "时钟系统年检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点2",
+    "risk": "静电引发机柜、元器件击穿可能导致设备损坏。",
+    "measures": [
+      "插拔板卡时应佩戴防静电手环，并确认防静电地板、接地线、警示标识等设施完好有效。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "检查作业人员板卡更换时是否佩戴防静电手环，检查机房防静电地板、设备接地线、防静电警示标识状态，确认无破损、松动、缺失。"
+      },
+      {
+        "role": "工班长",
+        "content": "复核防静电设施检查记录，现场抽查设施完好性，确认检修工检查工作落实到位。"
+      }
+    ]
+  },
+  {
+    "job": "时钟系统年检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点3",
+    "risk": "作业安全防护不足可能导致员工人身伤害。",
+    "measures": [
+      "明确作业安全防护措施和劳保用品佩戴要求，作业现场按规定设置防护设施，确保工具设备在安全期限内。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "按规定穿戴劳保用品，执行作业防护措施，发现防护用品破损及时更换，确认工具设备无安全隐患。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查检修工劳保用品佩戴情况，复核防护措施落实记录，确认无遗漏，现场抽查工具设备安全状态。"
+      }
+    ]
+  },
+  {
+    "job": "电源系统（半）年检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点1",
+    "risk": "蓄电池因内阻超限、放电电压不足、外壳开裂、鼓包变形、极柱断裂、爬酸、漏液、温度异常等造成冒烟可能导致火灾。",
+    "measures": [
+      "检查网管数据，发现异常报警及时处置并记录。",
+      "监控通信电源及机房环境，定期检查告警参数设置情况。",
+      "检查电池外观状态，无变形、裂纹、鼓包，极柱、盖体连接处无渗漏液。",
+      "检查接线端子连接情况，测试蓄电池状态。",
+      "开展放电测试，确保符合设计要求。",
+      "发生蓄电池状态异常后立即断开蓄电池电源，联系供电专业停止停电作业，并及时更换异常蓄电池。（集中供电线路联系、配合供电专业进行处置）"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "按规定检查蓄电池内阻数值，发现异常情况及时进行处置。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查通信检修工是否存在监控、检查遗漏或不到位的情况，发现系统参数异常或告警信息时，是否及时报告。"
+      },
+      {
+        "role": "员工",
+        "content": "是否进行网管终端检查通信电源及机房环境监控系统状态、告警参数设置是否正确，发现异常报警及时处置并记录。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查通信检修工是否存在检查遗漏或不到位、作业记录不齐全，流程不规范的情况。"
+      },
+      {
+        "role": "员工",
+        "content": "是否按“维修规程”要求，检查蓄电池状态，发现电池出现变形、裂纹、鼓包，极柱、盖体连接处渗漏液，及时采取处置措施并进行报告，发现蓄电池变形、鼓包应立即断电并更换。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查通信检修工是否存在检查遗漏或不到位的情况，对通信检修工发现的问题进行复核确认并及时处置。"
+      },
+      {
+        "role": "员工",
+        "content": "是否按“维修规程”要求，检查接线端子连接牢固，无松动虚接，发现异常及时紧固；蓄电池指标正常，测试电池组及单体蓄电池的电压、温度、内阻，发现问题及时报告并记录。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查通信检修工是否存在月检遗漏或不到位的情况，检查接线端子是否存在连接松动脱落、蓄电池指标异常情况。"
+      },
+      {
+        "role": "员工",
+        "content": "否按“维修规程”要求，对蓄电池进行放电，测试是否满足2小时应急使用需求，及时报告蓄电池未通过放电测试情况并记录。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查通信检修工是否存在放电测试遗漏或不到位的情况，对存在绝缘电阻、单线对地绝缘、放电测试不符合要求的情况是否及时报告；对于蓄电池未通过放电测试的情况及时报告。"
+      },
+      {
+        "role": "员工",
+        "content": "是否掌握蓄电池状态异常的应急处置流程，并参与电源系统应急演练，总结问题和经验，发现异常情况能及时报告。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查通信检修工是否按规定参与应急演练，发现问题是否及时报告。"
+      }
+    ]
+  },
+  {
+    "job": "电源系统（半）年检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点2",
+    "risk": "UPS逆变器、控制板等状态不良造成无线调度通信、时钟、视频、广播等失电中断可能导致妨碍调度协同指挥。",
+    "measures": [
+      "检查UPS设备运行状态。",
+      "检查UPS整机所有故障告警记录并及时处置。",
+      "对所辖应急物资配置及状态进行检查。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "巡检是否检查UPS状态，确认无异响、无异味，指示灯正常，散热单元工作正常，发现异常及时应先切换至维修旁路并报告。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查通信检修工作业记录是否齐全，是否漏检；接报异常应及时报告并安排专人现场盯守保障。"
+      },
+      {
+        "role": "员工",
+        "content": "月检是否确认各 UPS 部件工作状态正常，使用测温仪器检查 UPS 逆变器、控制板等部件温度保持正常。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查通信检修工作业记录是否齐全，是否漏检；接报异常应及时报告并安排专人现场盯守保障。"
+      },
+      {
+        "role": "员工",
+        "content": "是否对所辖应急物资配置及状态进行检查。"
+      },
+      {
+        "role": "工班长",
+        "content": "是否对通信检修工的检查情况进行核查。"
+      }
+    ]
+  },
+  {
+    "job": "电源系统（半）年检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点3",
+    "risk": "作业安全防护不足可能导致员工人身伤害。",
+    "measures": [
+      "明确作业安全防护措施和劳保用品佩戴要求，作业现场按规定设置防护设施，确保工具设备在安全期限内。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "按规定穿戴劳保用品，执行作业防护措施，发现防护用品破损及时更换，确认工具设备无安全隐患。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查检修工劳保用品佩戴情况，复核防护措施落实记录，确认无遗漏，现场抽查工具设备安全状态。"
+      }
+    ]
+  },
+  {
+    "job": "电源系统（半）年检",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点4",
+    "risk": "绝缘工器具损坏、人员带电检修等导致触电。",
+    "measures": [
+      "加强绝缘工器具状态检查，确认绝缘手套、绝缘杆等器具完好、在有效期内。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "绝缘工器具外观、有效期标识，确认无破损、开裂、过期情况，分类规范存放。"
+      },
+      {
+        "role": "工班长",
+        "content": "复核绝缘工器具检查记录，现场抽查器具状态，确认检修工检查工作落实到位。"
+      }
+    ]
+  },
+  {
+    "job": "网管终端火绒更新",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点",
+    "risk": "非专用存储介质接入、密码管理不到位等引发病毒侵入可能导致通信网络瘫痪。",
+    "measures": [
+      "建立健全生产系统软件数据升级、备份规定，未经批准，不得擅自修改或更新生产系统软件数据。",
+      "作业人员应使用专用存储介质，并在使用前进行病毒查杀。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "对网管进行月检时，是否更新杀毒软件病毒库并查杀。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查通信检修工是否存在病毒库更新遗漏、不规范或不准确的情况。"
+      },
+      {
+        "role": "员工",
+        "content": "作业是否使用专用存储介质，领取时是否有台账记录；作业开始前，是否对存储介质进行病毒查杀，并做好记录。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查通信检修工介质领取台账信息是否齐全，病毒查杀记录是否存在遗漏。"
+      }
+    ]
+  },
+  {
+    "job": "施工作业或监管",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点1",
+    "risk": "外部施工失误扯断、切断专业线缆或通信设备造成通信设备不可用导致中断行车。",
+    "measures": [
+      "加强通信线缆及设备周边施工巡查，及时发现外部施工隐患，做好安全警示。",
+      "建立外部施工联动机制，提前掌握施工计划，对线缆及设备采取防护加固措施。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "巡查通信线缆沿线、设备周边外部施工情况，设置安全警示标识，提醒施工方注意防护。"
+      },
+      {
+        "role": "工班长",
+        "content": "核施工巡查及警示记录，现场抽查警示标识设置情况，确认施工隐患及时发现。"
+      },
+      {
+        "role": "员工",
+        "content": "及时掌握周边施工计划，对涉及的通信线缆、设备做好防护加固。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查施工计划对接记录，现场复核线缆设备防护加固情况，确认防护措施到位。"
+      }
+    ]
+  },
+  {
+    "job": "施工作业或监管",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点2",
+    "risk": "作业安全防护不足可能导致员工人身伤害。",
+    "measures": [
+      "明确作业安全防护措施和劳保用品佩戴要求，作业现场按规定设置防护设施，确保工具设备在安全期限内。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "按规定穿戴劳保用品，执行作业防护措施，发现防护用品破损及时更换，确认工具设备无安全隐患。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查检修工劳保用品佩戴情况，复核防护措施落实记录，确认无遗漏，现场抽查工具设备安全状态。"
+      }
+    ]
+  },
+  {
+    "job": "施工作业或监管",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点3",
+    "risk": "擅自改变作业范围或未按规定内容、时间施工等可能导致生产安全事故。",
+    "measures": [
+      "明确违规处罚措施，强化现场监督，未经审批不得变更作业范围、内容及时间。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "按规定作业范围、内容和时间施工，不擅自变更，发现违规行为及时制止。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查作业现场，复核作业范围、内容和时间执行情况，确认无违规施工。"
+      }
+    ]
+  },
+  {
+    "job": "施工作业或监管",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点4",
+    "risk": "现场安全防护措施不到位可能导致生产安全事故。",
+    "measures": [
+      "确保作业人员掌握防护设施使用方法及应急处置措施。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "参与现场安全防护交底，掌握防护设施使用方法及应急处置措施，正确使用防护设施。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查防护交底记录，复核作业人员掌握情况，确认全员会用防护设施。"
+      }
+    ]
+  },
+  {
+    "job": "施工作业或监管",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点5",
+    "risk": "未按规定取得作业资质、开展作业交底、使用有效的劳保用品和工器具等可能导致人员伤亡。",
+    "measures": [
+      "施工负责人安排具有有效作业资质的人员施工，作业资质与实际作业内容匹配；施工请销点处值班员对施工人员作业资质进行查验，发现异常不得同意进场施工。",
+      "施工负责人组织所有施工人员对作业范围、作业内容、防护要求、应急措施等进行技术和安全交底。",
+      "施工负责人组织施工人员对作业现场环境进行整治，根据作业类型设立安全防护和应急处置措施，搭建安全作业条件。",
+      "施工负责人根据作业特点安排专人进行防控，按要求落实“一人作业、至少一人监护”互控制度；专业部门/公司负责人应对高等级特种作业互控措施落实情况进行检查。",
+      "施工负责人组织所有施工人员对作业现场进行检查确认，确保符合安全条件后方可销点"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "作业人员主动出示有效作业资质，确保资质与本次作业内容匹配。"
+      },
+      {
+        "role": "工班长",
+        "content": "查验作业人员资质证书，确认资质与作业内容匹配，无异常后方可同意进场。"
+      },
+      {
+        "role": "员工",
+        "content": "参与技术和安全交底，掌握作业范围、内容、防护要求及应急措施，确认交底内容理解到位。"
+      },
+      {
+        "role": "工班长",
+        "content": "组织技术和安全交底，检查交底记录，确认所有作业人员均参与交底、掌握核心内容。"
+      },
+      {
+        "role": "员工",
+        "content": "按要求落实安全防护措施，使用有效的劳保用品和工器具，配合搭建应急处置设施。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查现场防护措施、劳保用品及工器具的有效性，确认安全作业条件搭建到位。"
+      },
+      {
+        "role": "员工",
+        "content": "严格执行“一人作业、至少一人监护”互控制度，服从监护人员管理。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查互控制度落实情况，确认监护人员到位、互控记录完整。"
+      },
+      {
+        "role": "员工",
+        "content": "作业结束后参与现场检查确认，清理作业现场，确保符合安全销点条件。"
+      },
+      {
+        "role": "工班长",
+        "content": "组织现场恢复检查，确认现场清理到位、符合安全销点条件。"
+      }
+    ]
+  },
+  {
+    "job": "施工作业或监管",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点6",
+    "risk": "设备设施尖锐、尖角的突出物、棱角，造成人员身体部位刺伤、划伤、摔伤等人身伤害。",
+    "measures": [
+      "根据现场环境情况装贴警示物或防撞装置，作业时双人双岗互检，穿戴好安全防护用品，并时刻注意周围环境。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "设备设施边角锋利是否合理包裹或安装到位；是否在尖锐、尖角的突出物位置张贴明显警示。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查工作安排是否实行双人双岗制，作业时穿好防砸劳保鞋，戴好手套等劳保用品。"
+      }
+    ]
+  },
+  {
+    "job": "施工计划提报及请销点",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点1",
+    "risk": "施工计划临时调整、增加抢修作业未通告或交底不到位可能导致作业冲突。",
+    "measures": [
+      "明确通告范围、时限和方式。",
+      "确保全员覆盖、风险告知清晰。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "及时接收计划调整/抢修作业通告，确认通告内容清晰、无歧义。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查通告记录，复核通告范围、时限和方式，确认通告及时、全覆盖。"
+      },
+      {
+        "role": "员工",
+        "content": "参与计划调整/抢修作业交底，掌握作业风险及防护措施，确认交底内容理解到位。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查交底记录，复核交底覆盖面及风险告知完整性，确认全员掌握。"
+      }
+    ]
+  },
+  {
+    "job": "施工计划提报及请销点",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点2",
+    "risk": "未请点擅自施工或请点条件检查不到位即同意施工等可能导致作业冲突。",
+    "measures": [
+      "明确请点流程及条件，未经请点/条件不满足不得施工。",
+      "明确检查人员及检查项点，确保检查全面到位"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "按规定流程办理施工请点，配合请点条件检查，确认条件满足后方可施工。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查请点记录及请点条件检查结果，确认无擅自施工、条件检查到位。"
+      },
+      {
+        "role": "员工",
+        "content": "参与请点条件检查，按检查项点逐一确认，确保无遗漏风险点。"
+      },
+      {
+        "role": "工班长",
+        "content": "复核请点条件检查记录，检查项点覆盖情况，确认检查全面到位。"
+      }
+    ]
+  },
+  {
+    "job": "施工计划提报及请销点",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点3",
+    "risk": "施工结束未注销或未按时注销可能导致线路无法正常投入运营。",
+    "measures": [
+      "明确销点时限、责任及销点内容，施工结束及时销点。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "施工结束后按规定时限办理销点，准确填写销点内容，确认销点信息无误。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查销点记录，复核销点时限及内容，确认无未注销/逾期注销情况。"
+      }
+    ]
+  },
+  {
+    "job": "施工计划提报及请销点",
+    "department": "自动化中心-通信三部-通信OCC工班",
+    "riskTitle": "风险点4",
+    "risk": "施工注销前未确认设备状态恢复、人走料清等可能导致生产安全事故。",
+    "measures": [
+      "明确设备状态恢复、现场清理检查项点及责任。"
+    ],
+    "inspections": [
+      {
+        "role": "员工",
+        "content": "施工注销前按检查项点确认设备状态恢复、现场人走料清，符合安全要求后方可注销。"
+      },
+      {
+        "role": "工班长",
+        "content": "检查设备状态恢复记录及现场清理情况，复核检查项点完成情况，确认无安全隐患。"
+      }
+    ]
+  }
+];
+
+const jobSelect = document.querySelector("#jobSelect");
+const departmentSelect = document.querySelector("#departmentSelect");
+const riskLevelMap = {
+  "通信设备日检||自动化中心-通信三部-通信OCC工班||风险点1": "较小风险",
+  "通信设备日检||自动化中心-通信三部-通信OCC工班||风险点2": "较小风险",
+  "通信设备日检||自动化中心-通信三部-通信OCC工班||风险点3": "一般风险",
+  "通信设备日检||自动化中心-通信三部-通信OCC工班||风险点4": "较小风险",
+  "通信设备日检||自动化中心-通信三部-通信OCC工班||风险点5": "较小风险",
+  "通信设备日检||自动化中心-通信三部-通信OCC工班||风险点6": "一般风险",
+  "通信设备日检||自动化中心-通信三部-通信OCC工班||风险点7": "一般风险",
+  "通信设备日检||自动化中心-通信三部-通信OCC工班||风险点8": "一般风险",
+  "通信系统月检||自动化中心-通信三部-通信OCC工班||风险点1": "一般风险",
+  "通信系统月检||自动化中心-通信三部-通信OCC工班||风险点2": "一般风险",
+  "通信系统月检||自动化中心-通信三部-通信OCC工班||风险点3": "较小风险",
+  "通信系统月检||自动化中心-通信三部-通信OCC工班||风险点4": "一般风险",
+  "通信系统月检||自动化中心-通信三部-通信OCC工班||风险点5": "一般风险",
+  "通信系统月检||自动化中心-通信三部-通信OCC工班||风险点6": "一般风险",
+  "通信系统月检||自动化中心-通信三部-通信OCC工班||风险点7": "一般风险",
+  "通信系统月检||自动化中心-通信三部-通信OCC工班||风险点8": "一般风险",
+  "通信系统月检||自动化中心-通信三部-通信OCC工班||风险点9": "较大风险",
+  "通信系统月检||自动化中心-通信三部-通信OCC工班||风险点10": "一般风险",
+  "通信系统月检||自动化中心-通信三部-通信OCC工班||风险点11": "一般风险",
+  "通信系统月检||自动化中心-通信三部-通信OCC工班||风险点12": "一般风险",
+  "传输系统年检||自动化中心-通信三部-通信OCC工班||风险点1": "一般风险",
+  "传输系统年检||自动化中心-通信三部-通信OCC工班||风险点2": "一般风险",
+  "传输系统年检||自动化中心-通信三部-通信OCC工班||风险点3": "一般风险",
+  "传输系统年检||自动化中心-通信三部-通信OCC工班||风险点4": "一般风险",
+  "传输系统年检||自动化中心-通信三部-通信OCC工班||风险点5": "较小风险",
+  "传输系统年检||自动化中心-通信三部-通信OCC工班||风险点6": "较小风险",
+  "传输系统年检||自动化中心-通信三部-通信OCC工班||风险点7": "一般风险",
+  "专用电话系统年检||自动化中心-通信三部-通信OCC工班||风险点1": "一般风险",
+  "专用电话系统年检||自动化中心-通信三部-通信OCC工班||风险点2": "较小风险",
+  "专用电话系统年检||自动化中心-通信三部-通信OCC工班||风险点3": "一般风险",
+  "无线系统年检||自动化中心-通信三部-通信OCC工班||风险点1": "一般风险",
+  "无线系统年检||自动化中心-通信三部-通信OCC工班||风险点2": "一般风险",
+  "广播系统年检||自动化中心-通信三部-通信OCC工班||风险点1": "一般风险",
+  "广播系统年检||自动化中心-通信三部-通信OCC工班||风险点2": "一般风险",
+  "PIS系统年检||自动化中心-通信三部-通信OCC工班||风险点1": "一般风险",
+  "PIS系统年检||自动化中心-通信三部-通信OCC工班||风险点2": "一般风险",
+  "时钟系统年检||自动化中心-通信三部-通信OCC工班||风险点1": "一般风险",
+  "时钟系统年检||自动化中心-通信三部-通信OCC工班||风险点2": "较小风险",
+  "时钟系统年检||自动化中心-通信三部-通信OCC工班||风险点3": "一般风险",
+  "电源系统（半）年检||自动化中心-通信三部-通信OCC工班||风险点1": "较大风险",
+  "电源系统（半）年检||自动化中心-通信三部-通信OCC工班||风险点2": "一般风险",
+  "电源系统（半）年检||自动化中心-通信三部-通信OCC工班||风险点3": "一般风险",
+  "电源系统（半）年检||自动化中心-通信三部-通信OCC工班||风险点4": "一般风险",
+  "网管终端火绒更新||自动化中心-通信三部-通信OCC工班||风险点": "一般风险",
+  "施工作业或监管||自动化中心-通信三部-通信OCC工班||风险点1": "较小风险",
+  "施工作业或监管||自动化中心-通信三部-通信OCC工班||风险点2": "一般风险",
+  "施工作业或监管||自动化中心-通信三部-通信OCC工班||风险点3": "一般风险",
+  "施工作业或监管||自动化中心-通信三部-通信OCC工班||风险点4": "一般风险",
+  "施工作业或监管||自动化中心-通信三部-通信OCC工班||风险点5": "一般风险",
+  "施工作业或监管||自动化中心-通信三部-通信OCC工班||风险点6": "一般风险",
+  "施工计划提报及请销点||自动化中心-通信三部-通信OCC工班||风险点1": "一般风险",
+  "施工计划提报及请销点||自动化中心-通信三部-通信OCC工班||风险点2": "一般风险",
+  "施工计划提报及请销点||自动化中心-通信三部-通信OCC工班||风险点3": "一般风险",
+  "施工计划提报及请销点||自动化中心-通信三部-通信OCC工班||风险点4": "一般风险"
+};
+
+function getRiskLevelKey(record) {
+  return `${record.job}||${record.department}||${record.riskTitle}`;
+}
+
+function getRiskLevel(record) {
+  return riskLevelMap[getRiskLevelKey(record)] || "一般风险";
+}
+
+rawRecords.forEach((record) => {
+  record.riskLevel = getRiskLevel(record);
+});
+
+const riskList = document.querySelector("#riskList");
+const emptyState = document.querySelector("#emptyState");
+const results = document.querySelector("#results");
+const summary = document.querySelector("#summary");
+const resultsTitle = document.querySelector("#resultsTitle");
+const resultsHint = document.querySelector("#resultsHint");
+const jobCount = document.querySelector("#jobCount");
+const riskCount = document.querySelector("#riskCount");
+const riskNavCount = document.querySelector("#riskNavCount");
+const resetBtn = document.querySelector("#resetBtn");
+const detailCard = document.querySelector("#detailCard");
+const detailEmpty = document.querySelector("#detailEmpty");
+
+const jobs = [...new Set(rawRecords.map((record) => record.job))];
+const totalRiskCount = rawRecords.length;
+let activeRiskIndex = 0;
+const keywordList = [
+  "温度过高",
+  "湿度过大",
+  "烧毁损坏",
+  "静电",
+  "设备损坏",
+  "渗漏水",
+  "短路",
+  "起火冒烟",
+  "虫鼠啃咬",
+  "运行中断",
+  "气灭系统",
+  "人员窒息",
+  "安全防护不足",
+  "人身伤害",
+  "尖锐",
+  "尖角",
+  "刺伤",
+  "划伤",
+  "摔伤",
+  "单系运行",
+  "网络瘫痪",
+  "通信中断",
+  "火灾",
+  "乘客疏散",
+  "时间偏差",
+  "病毒侵入",
+  "病毒库",
+  "专用存储介质",
+  "作业冲突",
+  "抢修作业",
+  "请点",
+  "销点",
+  "未注销",
+  "生产安全事故",
+  "传输中断",
+  "网络中断",
+  "通信网络瘫痪",
+  "长时间单系运行",
+  "单网运行",
+  "单站",
+  "全线",
+  "有线调度通信中断",
+  "无线调度通信",
+  "核心交换机",
+  "调度服务器",
+  "交换机",
+  "路由器",
+  "服务器",
+  "播放控制器",
+  "播控器",
+  "编码器",
+  "网络音频控制器",
+  "可编程电源",
+  "母钟",
+  "一级母钟",
+  "通信接收单元",
+  "蓄电池",
+  "UPS",
+  "逆变器",
+  "控制板",
+  "电源板",
+  "主控板",
+  "交叉板",
+  "业务处理板",
+  "业务接口板",
+  "BITS设备",
+  "机框",
+  "散热风扇",
+  "板卡",
+  "线缆破损",
+  "断线",
+  "光缆",
+  "外部施工",
+  "施工计划",
+  "施工监管",
+  "资质",
+  "交底不到位",
+  "互控制度",
+  "一人作业、至少一人监护",
+  "设备状态恢复",
+  "人走料清",
+  "冒烟",
+  "失电中断",
+  "授时错误",
+  "功能失效",
+  "妨碍应急处置",
+  "无法查看",
+  "广播失效",
+  "不可用",
+  "中断行车"
+];
+
+function createOption(value, label) {
+  const option = document.createElement("option");
+  option.value = value;
+  option.textContent = label;
+  return option;
+}
+
+function setSummary(title, text) {
+  summary.innerHTML = `
+    <div>
+      <span class="summary-label">当前状态</span>
+      <strong>${title}</strong>
+    </div>
+    <p>${text}</p>
+  `;
+}
+
+function escapeHtml(text) {
+  return text
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function formatRichText(text, { highlight = false } = {}) {
+  let content = escapeHtml(String(text ?? "")).replace(/\n/g, "<br>");
+
+  if (highlight) {
+    keywordList.forEach((keyword) => {
+      const escapedKeyword = escapeHtml(keyword);
+      content = content.replaceAll(
+        escapedKeyword,
+        `<span class="risk-keyword">${escapedKeyword}</span>`
+      );
+    });
+  }
+
+  return content;
+}
+
+function buildMeasureGroups(record) {
+  const groups = [];
+  const inspections = Array.isArray(record.inspections) ? record.inspections : [];
+
+  record.measures.forEach((measure, index) => {
+    const baseIndex = index * 2;
+    groups.push({
+      measure,
+      inspections: inspections.slice(baseIndex, baseIndex + 2)
+    });
+  });
+
+  return groups;
+}
+
+function populateJobs() {
+  jobs.forEach((job) => {
+    jobSelect.appendChild(createOption(job, job));
+  });
+}
+
+function populateDepartments(selectedJob) {
+  departmentSelect.innerHTML = "";
+
+  if (!selectedJob) {
+    departmentSelect.disabled = true;
+    departmentSelect.appendChild(createOption("", "请先选择作业内容"));
+    return;
+  }
+
+  const departments = [
+    ...new Set(
+      rawRecords
+        .filter((record) => record.job === selectedJob)
+        .map((record) => record.department)
+    )
+  ];
+
+  departmentSelect.disabled = false;
+  departmentSelect.appendChild(createOption("", "请选择归属部门"));
+  departments.forEach((department) => {
+    departmentSelect.appendChild(createOption(department, department));
+  });
+}
+
+function renderRiskList(records) {
+  riskList.innerHTML = "";
+
+  records.forEach((record, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `risk-item${index === activeRiskIndex ? " active" : ""}`;
+    button.dataset.riskLevel = record.riskLevel;
+    button.innerHTML = `
+      <div class="risk-item-top">
+        <div>
+          <div class="risk-item-meta">
+            <span class="risk-level-badge" data-risk-level="${record.riskLevel}">${record.riskLevel}</span>
+            <span class="risk-item-index">${record.riskTitle}</span>
+          </div>
+        </div>
+      </div>
+      <p class="risk-item-title">${formatRichText(record.risk, { highlight: true })}</p>
+    `;
+
+    button.addEventListener("click", () => {
+      activeRiskIndex = index;
+      renderRiskList(records);
+      renderDetail(records[index]);
+    });
+
+    riskList.appendChild(button);
+  });
+}
+
+function renderDetail(record) {
+  if (!record) {
+    detailCard.classList.add("hidden");
+    detailEmpty.classList.remove("hidden");
+    return;
+  }
+
+  const measureGroups = buildMeasureGroups(record);
+  const groupedHtml = measureGroups
+    .map(
+      (group, index) => `
+        <div class="measure-group">
+          <div class="detail-block measure-block">
+            <span class="detail-label">管控措施 ${index + 1}</span>
+            <p>${formatRichText(group.measure)}</p>
+          </div>
+
+          <div class="inspection-grid">
+            ${group.inspections
+              .map(
+                (inspection) => `
+                  <div class="detail-block inspection-block">
+                    <div class="role-tag">${inspection.role}</div>
+                    <div class="role-content">
+                      <span class="detail-label">隐患排查</span>
+                      <p>${formatRichText(inspection.content)}</p>
+                    </div>
+                  </div>
+                `
+              )
+              .join("")}
+          </div>
+        </div>
+      `
+    )
+    .join("");
+
+  detailCard.dataset.riskLevel = record.riskLevel;
+  detailCard.innerHTML = `
+    <div class="detail-hero">
+      <div>
+        <span class="summary-label">风险点描述</span>
+        <h3 class="detail-title">${formatRichText(record.risk, { highlight: true })}</h3>
+        <div class="detail-meta">
+          <span class="risk-level-badge" data-risk-level="${record.riskLevel}">${record.riskLevel}</span>
+        </div>
+      </div>
+      <div class="detail-risk-index">${record.riskTitle}</div>
+    </div>
+
+    <details class="detail-section action" open>
+      <summary>
+        <div class="summary-title">
+          <strong>措施与排查对应关系</strong>
+          <span>${measureGroups.length} 组</span>
+        </div>
+      </summary>
+      <div class="detail-content grouped-detail-content">${groupedHtml}</div>
+    </details>
+  `;
+
+  detailEmpty.classList.add("hidden");
+  detailCard.classList.remove("hidden");
+}
+
+function updateResults() {
+  const job = jobSelect.value;
+  const department = departmentSelect.value;
+
+  if (!job) {
+    emptyState.classList.remove("hidden");
+    results.classList.add("hidden");
+    setSummary("等待选择", "先选择作业内容和归属部门，系统会自动展示对应要求。");
+    riskNavCount.textContent = "0 条";
+    renderDetail(null);
+    riskList.innerHTML = "";
+    return;
+  }
+
+  if (!department) {
+    emptyState.classList.remove("hidden");
+    results.classList.add("hidden");
+    setSummary("已选择作业内容", "继续选择归属部门后，即可查看完整风险清单。");
+    riskNavCount.textContent = "0 条";
+    renderDetail(null);
+    riskList.innerHTML = "";
+    return;
+  }
+
+  const matched = rawRecords.filter(
+    (record) => record.job === job && record.department === department
+  );
+
+  activeRiskIndex = 0;
+  renderRiskList(matched);
+  renderDetail(matched[0]);
+  emptyState.classList.add("hidden");
+  results.classList.remove("hidden");
+  resultsTitle.textContent = `${job} · 风险清单`;
+  resultsHint.textContent = `${department} | 左侧切换风险项，右侧分区查看详细要求。`;
+  riskNavCount.textContent = `${matched.length} 条`;
+  setSummary("匹配完成", `共找到 ${matched.length} 条风险项，可直接用于现场查看与复核。`);
+}
+
+jobSelect.addEventListener("change", () => {
+  populateDepartments(jobSelect.value);
+  departmentSelect.value = "";
+  updateResults();
+});
+
+departmentSelect.addEventListener("change", updateResults);
+
+resetBtn.addEventListener("click", () => {
+  jobSelect.value = "";
+  departmentSelect.innerHTML = "";
+  populateDepartments("");
+  updateResults();
+});
+
+jobCount.textContent = String(jobs.length);
+riskCount.textContent = String(totalRiskCount);
+populateJobs();
+populateDepartments("");
+updateResults();
+
+</script>
+  </body>
+</html>
